@@ -16,14 +16,31 @@ export async function youtubePlayerReq(client: Innertube, videoId: string) {
     }
 
     const tracking = data.responseContext?.serviceTrackingParams;
-    const ecatcher = Array.isArray(tracking)
-        ? tracking.find((entry) => entry?.service === "ECATCHER")
-        : undefined;
-    const clientName = Array.isArray(ecatcher?.params)
-        ? ecatcher.params.find((param) => param?.key === "client.name")?.value
-        : undefined;
-    if (clientName !== "ANDROID") {
-        throw new Error("Companion could not confirm the Android player response");
+    const ecatchers = Array.isArray(tracking)
+        ? tracking.filter((entry) => entry && typeof entry === "object" && entry.service === "ECATCHER")
+        : [];
+    if (ecatchers.length === 0 || !Array.isArray(ecatchers[0].params)) {
+        throw new Error("COMPANION_PROTOCOL_ERROR: missing or malformed ECATCHER params in Android player response");
+    }
+    const firstClientNames: unknown[] = [];
+    for (const param of ecatchers[0].params) {
+        if (param && typeof param === "object" && param.key === "client.name") {
+            firstClientNames.push(param.value);
+        }
+    }
+    const allClientNames: unknown[] = [];
+    for (const entry of ecatchers) {
+        if (!Array.isArray(entry.params)) {
+            throw new Error("COMPANION_PROTOCOL_ERROR: malformed ECATCHER params in Android player response");
+        }
+        for (const param of entry.params) {
+            if (param && typeof param === "object" && param.key === "client.name") {
+                allClientNames.push(param.value);
+            }
+        }
+    }
+    if (firstClientNames.length !== 1 || firstClientNames[0] !== "ANDROID" || allClientNames.length !== 1) {
+        throw new Error("COMPANION_PROTOCOL_ERROR: Companion could not confirm an unambiguous Android player response");
     }
     return reply;
 }

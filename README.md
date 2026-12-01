@@ -9,14 +9,14 @@ Both modified services run privately on Veritas Shield's own server with no host
 
 ## Upstream Versions, Licences, and Deployed Image IDs
 
-| Service | Upstream Project | Licence | Exact Upstream Pin | Deployed Production Image ID (linux/amd64, recorded 2026-11-23) |
+| Service | Upstream Project | Licence | Exact Upstream Pin | Deployed Production Image ID (linux/amd64, recorded 2026-12-01) |
 | :--- | :--- | :--- | :--- | :--- |
 | `veritas-cobalt-public` | [`imputnet/cobalt`](https://github.com/imputnet/cobalt/tree/a636575b09de1fc55d9b8cd98cac88f5f2f16b42) | AGPL-3.0 | Version `11.7.1`, commit `a636575b09de1fc55d9b8cd98cac88f5f2f16b42`, base image `ghcr.io/imputnet/cobalt@sha256:59dc9bc86312105d621f678fd917e51a8436e5e2afdce388795760c6be44617f` | `sha256:a140820a2465095d959e466e9a0a225e771a3d9ccc11ce5ed617eb6d26f6a052` |
-| `veritas-companion` | [`iv-org/invidious-companion`](https://github.com/iv-org/invidious-companion/tree/07ae73c0f99b55bca98bd83e61fdc25464b70261) | AGPL-3.0 | Commit `07ae73c0f99b55bca98bd83e61fdc25464b70261` (built on `denoland/deno:2.9.8`) | `sha256:09a7e749237d7f7f6afa6d9db348b0e4b1233d24e3fec366923cd7d71ba4f6c0` |
+| `veritas-companion` | [`iv-org/invidious-companion`](https://github.com/iv-org/invidious-companion/tree/07ae73c0f99b55bca98bd83e61fdc25464b70261) | AGPL-3.0 | Commit `07ae73c0f99b55bca98bd83e61fdc25464b70261` (built on `denoland/deno:2.9.8`) | `sha256:c08b218e980fd11340729dba37908de6007bfdaed3bca61f36f95d1e709995fd` |
 
 ## Upstream Source Archives
 
-The complete pinned upstream source trees for both commits are distributed alongside this repository as checksummed release assets on tag [`v2026-11-23`](https://github.com/H4Ha/veritas-shield-video-providers-agpl/releases/tag/v2026-11-23):
+The complete pinned upstream source trees for both commits are distributed alongside this repository as checksummed release assets on tags [`v2026-12-01`](https://github.com/H4Ha/veritas-shield-video-providers-agpl/releases/tag/v2026-12-01) and [`v2026-11-23`](https://github.com/H4Ha/veritas-shield-video-providers-agpl/releases/tag/v2026-11-23):
 
 - `cobalt-a636575b09de1fc55d9b8cd98cac88f5f2f16b42.tar.gz` (`imputnet/cobalt` commit `a636575b09de1fc55d9b8cd98cac88f5f2f16b42`)
 - `invidious-companion-07ae73c0f99b55bca98bd83e61fdc25464b70261.tar.gz` (`iv-org/invidious-companion` commit `07ae73c0f99b55bca98bd83e61fdc25464b70261`)
@@ -32,10 +32,10 @@ Both upstream projects were modified by Veritas Shield as dated below.
 - `public-player.mjs`: strips YouTube cookies and session tokens, enforces a single anonymous Web player request, and refuses login/age/private/live/DRM streams and videos over 600 seconds.
 - `public-services.mjs`: intersects an API key's `allowedServices` with the fixed 14-item allowlist (`bilibili`, `bsky`, `facebook`, `loom`, `newgrounds`, `ok`, `pinterest`, `reddit`, `rutube`, `snapchat`, `streamable`, `tiktok`, `twitch`, `youtube`) and exposes `veritasPublicYouTube` / `veritasPublicRoutes` markers on `GET /`.
 
-### `companion/` (`iv-org/invidious-companion` `07ae73c0`) — modified 2026-11-19, updated 2026-11-23
+### `companion/` (`iv-org/invidious-companion` `07ae73c0`) — modified 2026-11-19, updated 2026-11-23 and 2026-11-29
 
 - `config-logging.patch` (2026-11-19): replaces the startup log line in `src/lib/helpers/config.ts` so the configured server secret key is not printed to container logs.
-- `public-player.ts` (2026-11-19, updated 2026-11-23): loaded via upstream `YT_PLAYER_REQ_LOCATION`; rejects any logged-in, cookie-bearing, or PO-token session, sends a single anonymous `ANDROID` `/player` request with no access-expansion flags, and when `reply.data` contains `streamingData`, strips `streamingData` on any non-`OK` playability status and, when `playabilityStatus.status === "OK"`, throws unless `ECATCHER client.name` equals `ANDROID`.
+- `public-player.ts` (2026-11-19, updated 2026-11-23 and 2026-11-29): loaded via upstream `YT_PLAYER_REQ_LOCATION`; rejects any logged-in, cookie-bearing, or PO-token session, sends a single anonymous `ANDROID` `/player` request with no access-expansion flags, and when `reply.data` contains `streamingData`, strips `streamingData` on any non-`OK` playability status and, when `playabilityStatus.status === "OK"`, verifies that `ECATCHER` tracking entries have well-formed `params` arrays and an unambiguous single `client.name` equal to `"ANDROID"` (throwing `COMPANION_PROTOCOL_ERROR` otherwise).
 
 ## Building the Images
 
